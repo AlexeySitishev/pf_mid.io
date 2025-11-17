@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MID Configuration</title>
+    
+    <!--
+    ============================================================================
+    MID CONFIGURATION TOOL - CONFLUENCE EMBEDDING GUIDE
+    ============================================================================
+    
+    Single-file, client-only widget for configuring Merchant (MID) product 
+    settings derived from MCC defaults with per-product overrides.
+    
+    ============================================================================
+    -->
+    
+    <style>
+        /* Reset and base styles - Confluence-friendly */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: transparent; /* Transparent for Confluence */
+            padding: 20px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        /* Make body adapt to Confluence container */
+        html, body {
+            min-height: auto;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+
+        /* Merchant Header Styles */
+        .merchant-header {
+            background: linear-gradient(135deg, #00b14f 0%, #009640 100%);
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0, 177, 79, 0.2);
+        }
+
+        .merchant-header-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .merchant-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .merchant-info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .merchant-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        .merchant-value {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .merchant-value-highlight {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* MCC Select in Merchant Header */
+        .merchant-mcc-select {
+            padding: 8px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            cursor: pointer;
+            min-width: 140px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .merchant-mcc-select:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .merchant-mcc-select:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: white;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+        }
+
+        .merchant-mcc-select option {
+            background-color: white;
+            color: #333;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 640px) {
+            .merchant-info {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+            
+            .merchant-value {
+                font-size: 18px;
+            }
+            
+            .merchant-value-highlight {
+                font-size: 22px;
+            }
+        }
+
+        /* Page title */
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #00b14f;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #00b14f;
+        }
+
+        /* Product Configuration Section */
+        .products-section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .products-table thead {
+            background-color: #f5f5f5;
+        }
+
+        .products-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .products-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .products-table tr:hover {
+            background-color: #fafafa;
+        }
+
+        .products-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .product-name {
+            font-weight: 500;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.enabled {
+            background-color: #e6f7ed;
+            color: #00b14f;
+        }
+
+        .status-badge.disabled {
+            background-color: #f0f0f0;
+            color: #999;
+        }
+
+        .bundle-indicator {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .bundle-indicator.on {
+            color: #00b14f;
+        }
+
+        .bundle-indicator.off {
+            color: #666;
+        }
+
+        .bundle-indicator.na {
+            color: #999;
+        }
+
+        .fee-value {
+            font-weight: 600;
+            color: #00b14f;
+            font-size: 15px;
+        }
+
+        .fee-value.na {
+            color: #999;
+            font-weight: 400;
+        }
+
+        .info-note {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        /* Toggle switch styling */
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .toggle-switch input[type="checkbox"] {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input[type="checkbox"]:checked + .toggle-slider {
+            background-color: #00b14f;
+        }
+
+        input[type="checkbox"]:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        input[type="checkbox"]:disabled + .toggle-slider {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input[type="checkbox"]:focus + .toggle-slider {
+            box-shadow: 0 0 0 3px rgba(0, 177, 79, 0.2);
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .toggle-label.enabled {
+            color: #00b14f;
+        }
+
+        .toggle-label.disabled {
+            color: #999;
+        }
+
+        /* Row disabled state */
+        .products-table tr.disabled-row {
+            background-color: #fafafa;
+            opacity: 0.7;
+        }
+
+        .control-disabled {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* PF Waiver selector styling */
+        .waiver-select {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background-color: white;
+            cursor: pointer;
+            min-width: 90px;
+            transition: border-color 0.2s ease;
+        }
+
+        .waiver-select:hover:not(:disabled) {
+            border-color: #00b14f;
+        }
+
+        .waiver-select:focus {
+            outline: none;
+            border-color: #00b14f;
+            box-shadow: 0 0 0 2px rgba(0, 177, 79, 0.1);
+        }
+
+        .waiver-select:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Summary Section */
+        .summary-section {
+            margin-top: 32px;
+            padding: 24px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #00b14f;
+        }
+
+        .summary-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .summary-table {
+            width: 100%;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .summary-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .summary-table th {
+            background-color: #f5f5f5;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .summary-table td {
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .summary-table tr:hover {
+            background-color: #fafafa;
+        }
+
+        .summary-product-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .summary-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .summary-status-badge.enabled {
+            background-color: #e6f7ed;
+            color: #00b14f;
+        }
+
+        .summary-status-badge.disabled {
+            background-color: #f0f0f0;
+            color: #999;
+        }
+
+        .summary-status-badge::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .summary-status-badge.enabled::before {
+            background-color: #00b14f;
+        }
+
+        .summary-status-badge.disabled::before {
+            background-color: #999;
+        }
+
+        .summary-bundle {
+            font-weight: 500;
+        }
+
+        .summary-bundle.on {
+            color: #00b14f;
+        }
+
+        .summary-bundle.off {
+            color: #666;
+        }
+
+        .summary-bundle.na {
+            color: #999;
+        }
+
+        .summary-fee {
+            font-weight: 600;
+            color: #00b14f;
+        }
+
+        .summary-fee.na {
+            color: #999;
+            font-weight: 400;
+        }
+
+        .content-placeholder {
+            padding: 40px;
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            border: 2px dashed #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>MID Configuration</h1>
+        </div>
+
+        <!-- Merchant Header (Read-only) -->
+        <div class="merchant-header" role="region" aria-label="Merchant Information">
+            <div class="merchant-header-title">Merchant Details</div>
+            <div class="merchant-info">
+                <div class="merchant-info-item">
+                    <span class="merchant-label" id="merchant-name-label">Merchant Name</span>
+                    <span class="merchant-value" id="merchant-name" aria-labelledby="merchant-name-label">Fashion Merchant ABC</span>
+                </div>
+                <div class="merchant-info-item">
+                    <span class="merchant-label" id="contract-mdr-label">Contract MDR</span>
+                    <span class="merchant-value merchant-value-highlight" id="contract-mdr" aria-labelledby="contract-mdr-label">3%</span>
+                </div>
+                <div class="merchant-info-item">
+                    <span class="merchant-label" id="mcc-assigned-label">MCC Assigned</span>
+                    <select id="mcc-select" class="merchant-mcc-select" aria-label="Select Merchant Category Code" aria-labelledby="mcc-assigned-label">
+                        <option value="NotAssigned">Not Assigned</option>
+                        <option value="Default">Default</option>
+                        <option value="Fashion" selected>Fashion</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Configuration Section -->
+        <div class="products-section">
+            <div class="section-header">
+                <h3>Product Configuration</h3>
+            </div>
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2">Product</th>
+                        <th rowspan="2">Availability</th>
+                        <th colspan="3" style="text-align: center; border-bottom: 1px solid #e0e0e0;">MCC Settings</th>
+                        <th colspan="3" style="text-align: center; border-bottom: 1px solid #e0e0e0;">Merchant Configuration</th>
+                    </tr>
+                    <tr>
+                        <th>Bundle</th>
+                        <th>PF Waiver</th>
+                        <th>Processing Fee</th>
+                        <th>Bundle</th>
+                        <th>PF Waiver</th>
+                        <th>Processing Fee</th>
+                    </tr>
+                </thead>
+                <tbody id="products-tbody">
+                    <!-- Product rows will be dynamically rendered here -->
+                </tbody>
+            </table>
+            <div class="info-note">
+                💡 Configure each product: Toggle availability, bundle settings, and PF Waiver. Processing fees update automatically.
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section" role="region" aria-label="Configuration Summary">
+            <h2>Final Configuration Summary</h2>
+            <div class="summary-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Bundle</th>
+                            <th scope="col">PF Waiver</th>
+                            <th scope="col">Processing Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summary-tbody">
+                        <!-- Summary rows will be dynamically rendered here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MID Configuration Tool
+         * 
+         * IIFE to prevent global namespace pollution
+         */
+        (function() {
+            'use strict';
+            
+            // Merchant data (read-only)
+            const merchantData = {
+                name: 'Fashion Merchant ABC',
+                contractMdr: 3
+            };
+
+            // MCC Profiles (defaults for each MCC)
+            const mccProfiles = {
+                NotAssigned: {
+                    products: [
+                        { id: 'postpaid', label: 'Postpaid', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 },
+                        { id: '3months', label: '3 months', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 },
+                        { id: '7months', label: '7 months', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 },
+                        { id: '11months', label: '11 months', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 }
+                    ]
+                },
+                Default: {
+                    products: [
+                        { id: 'postpaid', label: 'Postpaid', enabled: true, bundle: true, pfWaiver: 100, fee: 0.0 },
+                        { id: '3months', label: '3 months', enabled: true, bundle: true, pfWaiver: 100, fee: 0.0 },
+                        { id: '7months', label: '7 months', enabled: true, bundle: true, pfWaiver: 80, fee: 0.3 },
+                        { id: '11months', label: '11 months', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 }
+                    ]
+                },
+                Fashion: {
+                    products: [
+                        { id: 'postpaid', label: 'Postpaid', enabled: true, bundle: true, pfWaiver: 100, fee: 0.0 },
+                        { id: '3months', label: '3 months', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 },
+                        { id: '7months', label: '7 months', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 },
+                        { id: '11months', label: '11 months', enabled: true, bundle: false, pfWaiver: 0, fee: 1.5 }
+                    ]
+                }
+            };
+
+            // MID State (current configuration)
+            const midState = {
+                currentMcc: 'Fashion',
+                products: [],
+                mccDefaults: [] // Store original MCC defaults for reference when disabled
+            };
+
+            // DOM elements
+            const mccSelect = document.getElementById('mcc-select');
+            const productsTbody = document.getElementById('products-tbody');
+            const summaryTbody = document.getElementById('summary-tbody');
+
+            // PF Waiver to Processing Fee mapping
+            function calculateProcessingFee(pfWaiver) {
+                const feeMap = {
+                    0: 1.5,
+                    20: 1.2,
+                    40: 0.9,
+                    60: 0.6,
+                    80: 0.3,
+                    100: 0.0
+                };
+                return feeMap[pfWaiver] !== undefined ? feeMap[pfWaiver] : 1.5;
+            }
+
+            /**
+             * Load MCC defaults into MID state
+             * This resets all MID overrides to match the selected MCC
+             */
+            function loadMccDefaults(mccName) {
+                console.log(`Loading MCC defaults for: ${mccName}`);
+                
+                // Get MCC profile
+                const mccProfile = mccProfiles[mccName];
+                if (!mccProfile) {
+                    console.error(`MCC profile not found: ${mccName}`);
+                    return;
+                }
+
+                // Update MID state
+                midState.currentMcc = mccName;
+                midState.products = JSON.parse(JSON.stringify(mccProfile.products)); // Deep clone
+                midState.mccDefaults = JSON.parse(JSON.stringify(mccProfile.products)); // Store MCC defaults
+
+                // Render products and summary
+                renderProducts();
+                renderSummary();
+
+                console.log('MID state after loading MCC:', midState);
+            }
+
+            /**
+             * Render product rows
+             */
+            function renderProducts() {
+                productsTbody.innerHTML = '';
+                
+                midState.products.forEach((product, index) => {
+                    const row = document.createElement('tr');
+                    if (!product.enabled) {
+                        row.className = 'disabled-row';
+                    }
+                    
+                    // Get MCC default for this product
+                    const mccDefault = midState.mccDefaults[index];
+                    
+                    // Product name cell
+                    const nameCell = document.createElement('td');
+                    nameCell.innerHTML = `<span class="product-name">${product.label}</span>`;
+                    row.appendChild(nameCell);
+                    
+                    // Availability cell with toggle
+                    const availCell = document.createElement('td');
+                    availCell.innerHTML = `
+                        <div class="toggle-wrapper">
+                            <label class="toggle-switch">
+                                <input type="checkbox" 
+                                       id="enable-${product.id}"
+                                       ${product.enabled ? 'checked' : ''}
+                                       aria-label="Toggle ${product.label} availability">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-label ${product.enabled ? 'enabled' : 'disabled'}">
+                                ${product.enabled ? 'Enabled' : 'Disabled'}
+                            </span>
+                        </div>
+                    `;
+                    row.appendChild(availCell);
+                    
+                    // === MCC DEFAULTS COLUMNS (Read-only) ===
+                    
+                    // MCC Bundle cell (read-only)
+                    const mccBundleCell = document.createElement('td');
+                    mccBundleCell.style.backgroundColor = '#f9f9f9';
+                    if (mccDefault && mccDefault.bundle) {
+                        mccBundleCell.innerHTML = '<span style="color: #00b14f; font-weight: 500;">ON</span>';
+                    } else {
+                        mccBundleCell.innerHTML = '<span style="color: #999;">OFF</span>';
+                    }
+                    row.appendChild(mccBundleCell);
+                    
+                    // MCC PF Waiver cell (read-only)
+                    const mccWaiverCell = document.createElement('td');
+                    mccWaiverCell.style.backgroundColor = '#f9f9f9';
+                    if (mccDefault && mccDefault.bundle) {
+                        mccWaiverCell.textContent = `${mccDefault.pfWaiver}%`;
+                    } else {
+                        mccWaiverCell.innerHTML = '<span style="color: #999;">N/A</span>';
+                    }
+                    row.appendChild(mccWaiverCell);
+                    
+                    // MCC Processing Fee cell (read-only)
+                    const mccFeeCell = document.createElement('td');
+                    mccFeeCell.style.backgroundColor = '#f9f9f9';
+                    if (mccDefault && mccDefault.fee !== null && mccDefault.fee !== undefined) {
+                        mccFeeCell.innerHTML = `<span style="font-weight: 600; color: #666;">${mccDefault.fee.toFixed(1)}%</span>`;
+                    } else {
+                        mccFeeCell.innerHTML = '<span style="color: #999;">—</span>';
+                    }
+                    row.appendChild(mccFeeCell);
+                    
+                    // === MERCHANT CONFIGURATION COLUMNS (Editable) ===
+                    
+                    // Merchant Bundle cell with toggle
+                    const bundleCell = document.createElement('td');
+                    if (product.enabled) {
+                        bundleCell.innerHTML = `
+                            <div class="toggle-wrapper">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" 
+                                           id="bundle-${product.id}"
+                                           ${product.bundle ? 'checked' : ''}
+                                           aria-label="Toggle Grab Bundle for ${product.label}">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="toggle-label ${product.bundle ? 'enabled' : 'disabled'}">
+                                    ${product.bundle ? 'ON' : 'OFF'}
+                                </span>
+                            </div>
+                        `;
+                    } else {
+                        bundleCell.innerHTML = '<span class="bundle-indicator na control-disabled">N/A</span>';
+                    }
+                    row.appendChild(bundleCell);
+                    
+                    // Merchant PF Waiver cell with dropdown
+                    const waiverCell = document.createElement('td');
+                    if (product.enabled && product.bundle) {
+                        // Show enabled dropdown
+                        waiverCell.innerHTML = `
+                            <select class="waiver-select" 
+                                    id="waiver-${product.id}"
+                                    aria-label="Select PF Waiver for ${product.label}">
+                                <option value="0" ${product.pfWaiver === 0 ? 'selected' : ''}>0%</option>
+                                <option value="20" ${product.pfWaiver === 20 ? 'selected' : ''}>20%</option>
+                                <option value="40" ${product.pfWaiver === 40 ? 'selected' : ''}>40%</option>
+                                <option value="60" ${product.pfWaiver === 60 ? 'selected' : ''}>60%</option>
+                                <option value="80" ${product.pfWaiver === 80 ? 'selected' : ''}>80%</option>
+                                <option value="100" ${product.pfWaiver === 100 ? 'selected' : ''}>100%</option>
+                            </select>
+                        `;
+                    } else if (product.enabled) {
+                        // Product enabled but bundle OFF - show disabled dropdown
+                        waiverCell.innerHTML = `
+                            <select class="waiver-select" disabled>
+                                <option>0%</option>
+                            </select>
+                        `;
+                    } else {
+                        // Product disabled
+                        waiverCell.innerHTML = '<span class="control-disabled">N/A</span>';
+                    }
+                    row.appendChild(waiverCell);
+                    
+                    // Merchant Processing Fee cell (calculated)
+                    const feeCell = document.createElement('td');
+                    const feeSpan = document.createElement('span');
+                    
+                    if (product.enabled && product.fee !== null && product.fee !== undefined) {
+                        feeSpan.className = 'fee-value';
+                        feeSpan.textContent = `${product.fee.toFixed(1)}%`;
+                    } else {
+                        feeSpan.className = 'fee-value na';
+                        feeSpan.textContent = 'N/A';
+                    }
+                    feeCell.appendChild(feeSpan);
+                    row.appendChild(feeCell);
+                    
+                    productsTbody.appendChild(row);
+                });
+                
+                // Add event listeners after rendering
+                midState.products.forEach(product => {
+                    // Availability toggle
+                    const availToggle = document.getElementById(`enable-${product.id}`);
+                    if (availToggle) {
+                        availToggle.addEventListener('change', (e) => {
+                            handleAvailabilityToggle(product.id, e.target.checked);
+                        });
+                    }
+                    
+                    // Bundle toggle (only for enabled products)
+                    if (product.enabled) {
+                        const bundleToggle = document.getElementById(`bundle-${product.id}`);
+                        if (bundleToggle) {
+                            bundleToggle.addEventListener('change', (e) => {
+                                handleBundleToggle(product.id, e.target.checked);
+                            });
+                        }
+                        
+                        // PF Waiver select (only for enabled products with bundle ON)
+                        if (product.bundle) {
+                            const waiverSelect = document.getElementById(`waiver-${product.id}`);
+                            if (waiverSelect) {
+                                waiverSelect.addEventListener('change', (e) => {
+                                    handleWaiverChange(product.id, parseInt(e.target.value));
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+
+            /**
+             * Render summary table
+             */
+            function renderSummary() {
+                summaryTbody.innerHTML = '';
+                
+                midState.products.forEach(product => {
+                    const row = document.createElement('tr');
+                    
+                    // Product name
+                    const nameCell = document.createElement('td');
+                    nameCell.innerHTML = `<span class="summary-product-name">${product.label}</span>`;
+                    row.appendChild(nameCell);
+                    
+                    // Status with visual indicator
+                    const statusCell = document.createElement('td');
+                    const statusBadge = document.createElement('span');
+                    statusBadge.className = `summary-status-badge ${product.enabled ? 'enabled' : 'disabled'}`;
+                    statusBadge.textContent = product.enabled ? 'Enabled' : 'Disabled';
+                    statusCell.appendChild(statusBadge);
+                    row.appendChild(statusCell);
+                    
+                    // Bundle
+                    const bundleCell = document.createElement('td');
+                    const bundleSpan = document.createElement('span');
+                    if (product.enabled) {
+                        bundleSpan.className = `summary-bundle ${product.bundle ? 'on' : 'off'}`;
+                        bundleSpan.textContent = product.bundle ? 'ON' : 'OFF';
+                    } else {
+                        bundleSpan.className = 'summary-bundle na';
+                        bundleSpan.textContent = 'N/A';
+                    }
+                    bundleCell.appendChild(bundleSpan);
+                    row.appendChild(bundleCell);
+                    
+                    // PF Waiver
+                    const waiverCell = document.createElement('td');
+                    if (product.enabled && product.bundle) {
+                        waiverCell.textContent = `${product.pfWaiver}%`;
+                    } else {
+                        waiverCell.innerHTML = '<span style="color: #999;">N/A</span>';
+                    }
+                    row.appendChild(waiverCell);
+                    
+                    // Processing Fee
+                    const feeCell = document.createElement('td');
+                    const feeSpan = document.createElement('span');
+                    if (product.enabled && product.fee !== null && product.fee !== undefined) {
+                        feeSpan.className = 'summary-fee';
+                        feeSpan.textContent = `${product.fee.toFixed(1)}%`;
+                    } else {
+                        feeSpan.className = 'summary-fee na';
+                        feeSpan.textContent = 'N/A';
+                    }
+                    feeCell.appendChild(feeSpan);
+                    row.appendChild(feeCell);
+                    
+                    summaryTbody.appendChild(row);
+                });
+            }
+
+            /**
+             * Handle product availability toggle
+             */
+            function handleAvailabilityToggle(productId, enabled) {
+                const product = midState.products.find(p => p.id === productId);
+                if (!product) return;
+                
+                console.log(`Toggling ${productId} availability to: ${enabled}`);
+                
+                // Update product enabled state
+                product.enabled = enabled;
+                
+                // If disabling, we keep the MCC values but they won't be active
+                // If enabling, restore to current values (which are MCC defaults unless overridden)
+                
+                // Re-render to update UI
+                renderProducts();
+                renderSummary();
+                
+                console.log('Updated MID state:', midState);
+            }
+
+            /**
+             * Handle bundle toggle
+             */
+            function handleBundleToggle(productId, bundleOn) {
+                const product = midState.products.find(p => p.id === productId);
+                if (!product) return;
+                
+                console.log(`Toggling ${productId} bundle to: ${bundleOn}`);
+                
+                // Update bundle state
+                product.bundle = bundleOn;
+                
+                if (!bundleOn) {
+                    // When bundle is turned OFF, reset PF Waiver to 0% and fee to default
+                    product.pfWaiver = 0;
+                    product.fee = calculateProcessingFee(0); // 1.5%
+                } else {
+                    // When bundle is turned ON, keep current pfWaiver or use MCC default
+                    // Calculate fee based on current pfWaiver
+                    product.fee = calculateProcessingFee(product.pfWaiver);
+                }
+                
+                // Re-render to update UI
+                renderProducts();
+                renderSummary();
+                
+                console.log(`Product ${productId} bundle ${bundleOn ? 'ON' : 'OFF'}, PF Waiver: ${product.pfWaiver}%, Fee: ${product.fee}%`);
+            }
+
+            /**
+             * Handle PF Waiver change
+             */
+            function handleWaiverChange(productId, waiverValue) {
+                const product = midState.products.find(p => p.id === productId);
+                if (!product) return;
+                
+                console.log(`Changing ${productId} PF Waiver to: ${waiverValue}%`);
+                
+                // Update PF Waiver
+                product.pfWaiver = waiverValue;
+                
+                // Calculate and update Processing Fee based on waiver
+                product.fee = calculateProcessingFee(waiverValue);
+                
+                // Re-render to update UI
+                renderProducts();
+                renderSummary();
+                
+                console.log(`Product ${productId} - PF Waiver: ${waiverValue}% → Processing Fee: ${product.fee}%`);
+            }
+
+            /**
+             * Compute Processing Fee from PF Waiver (pure function)
+             * @param {number} pfWaiver - PF Waiver percentage (0-100)
+             * @returns {string} Processing fee as percentage string (e.g., "1.2%")
+             */
+            function computeProcessingFee(pfWaiver) {
+                const fee = calculateProcessingFee(pfWaiver);
+                return `${fee.toFixed(1)}%`;
+            }
+
+            // Handle MCC change
+            mccSelect.addEventListener('change', (event) => {
+                const newMcc = event.target.value;
+                loadMccDefaults(newMcc);
+                console.log(`MCC changed to: ${newMcc}`);
+            });
+
+            // Initialize on page load
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log('MID Configuration initialized');
+                console.log('Merchant:', merchantData);
+                
+                // Load initial MCC defaults (this will call renderProducts and renderSummary)
+                loadMccDefaults(midState.currentMcc);
+            });
+            
+        })(); // End of IIFE
+    </script>
+</body>
+</html>
+
