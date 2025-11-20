@@ -11,7 +11,7 @@
     ============================================================================
     
     Single-file, client-only widget for configuring Merchant (MID) product 
-    settings derived from MCC defaults with per-product overrides.
+    settings derived from Merchant Group defaults with per-product overrides.
     
     ============================================================================
     -->
@@ -98,7 +98,7 @@
             letter-spacing: -0.5px;
         }
 
-        /* MCC Select in Merchant Header */
+        /* Merchant Group Select in Merchant Header */
         .merchant-mcc-select {
             padding: 8px 16px;
             border: 2px solid rgba(255, 255, 255, 0.3);
@@ -538,8 +538,8 @@
                     <span class="merchant-value merchant-value-highlight" id="contract-mdr" aria-labelledby="contract-mdr-label">3%</span>
                 </div>
                 <div class="merchant-info-item">
-                    <span class="merchant-label" id="mcc-assigned-label">MCC Assigned</span>
-                    <select id="mcc-select" class="merchant-mcc-select" aria-label="Select Merchant Category Code" aria-labelledby="mcc-assigned-label">
+                    <span class="merchant-label" id="mcc-assigned-label">Merchant Group</span>
+                    <select id="mcc-select" class="merchant-mcc-select" aria-label="Select Merchant Group" aria-labelledby="mcc-assigned-label">
                         <option value="NotAssigned">Not Assigned</option>
                         <option value="Default">Default</option>
                         <option value="Fashion" selected>Fashion</option>
@@ -558,7 +558,7 @@
                     <tr>
                         <th rowspan="2">Product</th>
                         <th rowspan="2">Availability</th>
-                        <th colspan="3" style="text-align: center; border-bottom: 1px solid #e0e0e0;">MCC Settings</th>
+                        <th colspan="3" style="text-align: center; border-bottom: 1px solid #e0e0e0;">Merchant Group Settings</th>
                         <th colspan="3" style="text-align: center; border-bottom: 1px solid #e0e0e0;">Merchant Configuration</th>
                     </tr>
                     <tr>
@@ -616,7 +616,7 @@
                 contractMdr: 3
             };
 
-            // MCC Profiles (defaults for each MCC)
+            // Merchant Group Profiles (defaults for each Merchant Group)
             const mccProfiles = {
                 NotAssigned: {
                     products: [
@@ -648,7 +648,7 @@
             const midState = {
                 currentMcc: 'Fashion',
                 products: [],
-                mccDefaults: [] // Store original MCC defaults for reference when disabled
+                mccDefaults: [] // Store original Merchant Group defaults for reference when disabled
             };
 
             // DOM elements
@@ -670,29 +670,29 @@
             }
 
             /**
-             * Load MCC defaults into MID state
-             * This resets all MID overrides to match the selected MCC
+             * Load Merchant Group defaults into MID state
+             * This resets all MID overrides to match the selected Merchant Group
              */
             function loadMccDefaults(mccName) {
-                console.log(`Loading MCC defaults for: ${mccName}`);
+                console.log(`Loading Merchant Group defaults for: ${mccName}`);
                 
-                // Get MCC profile
+                // Get Merchant Group profile
                 const mccProfile = mccProfiles[mccName];
                 if (!mccProfile) {
-                    console.error(`MCC profile not found: ${mccName}`);
+                    console.error(`Merchant Group profile not found: ${mccName}`);
                     return;
                 }
 
                 // Update MID state
                 midState.currentMcc = mccName;
                 midState.products = JSON.parse(JSON.stringify(mccProfile.products)); // Deep clone
-                midState.mccDefaults = JSON.parse(JSON.stringify(mccProfile.products)); // Store MCC defaults
+                midState.mccDefaults = JSON.parse(JSON.stringify(mccProfile.products)); // Store Merchant Group defaults
 
                 // Render products and summary
                 renderProducts();
                 renderSummary();
 
-                console.log('MID state after loading MCC:', midState);
+                console.log('MID state after loading Merchant Group:', midState);
             }
 
             /**
@@ -707,7 +707,7 @@
                         row.className = 'disabled-row';
                     }
                     
-                    // Get MCC default for this product
+                    // Get Merchant Group default for this product
                     const mccDefault = midState.mccDefaults[index];
                     
                     // Product name cell
@@ -733,9 +733,9 @@
                     `;
                     row.appendChild(availCell);
                     
-                    // === MCC DEFAULTS COLUMNS (Read-only) ===
+                    // === MERCHANT GROUP DEFAULTS COLUMNS (Read-only) ===
                     
-                    // MCC Bundle cell (read-only)
+                    // Merchant Group Bundle cell (read-only)
                     const mccBundleCell = document.createElement('td');
                     mccBundleCell.style.backgroundColor = '#f9f9f9';
                     if (mccDefault && mccDefault.bundle) {
@@ -745,7 +745,7 @@
                     }
                     row.appendChild(mccBundleCell);
                     
-                    // MCC PF Waiver cell (read-only)
+                    // Merchant Group PF Waiver cell (read-only)
                     const mccWaiverCell = document.createElement('td');
                     mccWaiverCell.style.backgroundColor = '#f9f9f9';
                     if (mccDefault && mccDefault.bundle) {
@@ -755,7 +755,7 @@
                     }
                     row.appendChild(mccWaiverCell);
                     
-                    // MCC Processing Fee cell (read-only)
+                    // Merchant Group Processing Fee cell (read-only)
                     const mccFeeCell = document.createElement('td');
                     mccFeeCell.style.backgroundColor = '#f9f9f9';
                     if (mccDefault && mccDefault.fee !== null && mccDefault.fee !== undefined) {
@@ -940,8 +940,8 @@
                 // Update product enabled state
                 product.enabled = enabled;
                 
-                // If disabling, we keep the MCC values but they won't be active
-                // If enabling, restore to current values (which are MCC defaults unless overridden)
+                // If disabling, we keep the Merchant Group values but they won't be active
+                // If enabling, restore to current values (which are Merchant Group defaults unless overridden)
                 
                 // Re-render to update UI
                 renderProducts();
@@ -967,7 +967,7 @@
                     product.pfWaiver = 0;
                     product.fee = calculateProcessingFee(0); // 1.5%
                 } else {
-                    // When bundle is turned ON, keep current pfWaiver or use MCC default
+                    // When bundle is turned ON, keep current pfWaiver or use Merchant Group default
                     // Calculate fee based on current pfWaiver
                     product.fee = calculateProcessingFee(product.pfWaiver);
                 }
@@ -1011,11 +1011,11 @@
                 return `${fee.toFixed(1)}%`;
             }
 
-            // Handle MCC change
+            // Handle Merchant Group change
             mccSelect.addEventListener('change', (event) => {
                 const newMcc = event.target.value;
                 loadMccDefaults(newMcc);
-                console.log(`MCC changed to: ${newMcc}`);
+                console.log(`Merchant Group changed to: ${newMcc}`);
             });
 
             // Initialize on page load
@@ -1023,7 +1023,7 @@
                 console.log('MID Configuration initialized');
                 console.log('Merchant:', merchantData);
                 
-                // Load initial MCC defaults (this will call renderProducts and renderSummary)
+                // Load initial Merchant Group defaults (this will call renderProducts and renderSummary)
                 loadMccDefaults(midState.currentMcc);
             });
             
